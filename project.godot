@@ -6,6 +6,10 @@ config/name="LIGHT-Krusher"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.2", "GL Compatibility")
 
+[display]
+
+window/handheld/orientation=1
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
