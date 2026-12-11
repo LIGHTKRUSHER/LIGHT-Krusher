@@ -1,61 +1,77 @@
 extends Node3D
 
 func _ready():
-	# 1. Bikin Lampu
+	# Paksa layar jadi Landscape (Mendatar)
+	DisplayServer.screen_set_orientation(DisplayServer.SCREEN_LANDSCAPE)
+	
+	# Bikin Langit & Lampu
+	var env = Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.2, 0.3, 0.5)
+	var world_env = WorldEnvironment.new()
+	world_env.environment = env
+	add_child(world_env)
+	
 	var light = DirectionalLight3D.new()
 	light.rotation_degrees = Vector3(-45, -45, 0)
 	add_child(light)
 
-	# 2. Bikin Lantai
-	var floor_mesh = PlaneMesh.new()
-	floor_mesh.size = Vector2(50, 50)
+	# Bikin Lantai
 	var floor_instance = MeshInstance3D.new()
+	var floor_mesh = PlaneMesh.new()
+	floor_mesh.size = Vector2(100, 100)
 	floor_instance.mesh = floor_mesh
-	
-	var floor_body = StaticBody3D.new()
-	var floor_col = CollisionShape3D.new()
-	var floor_shape = BoxShape3D.new()
-	floor_shape.size = Vector3(50, 1, 50)
-	floor_col.shape = floor_shape
-	floor_body.add_child(floor_col)
-	floor_body.add_child(floor_instance)
-	add_child(floor_body)
+	var floor_mat = StandardMaterial3D.new()
+	floor_mat.albedo_color = Color(0.3, 0.3, 0.3)
+	floor_instance.material_override = floor_mat
+	add_child(floor_instance)
 
-	# 3. Bikin Kotak Merah
-	var box_mesh = BoxMesh.new()
-	var mat_red = StandardMaterial3D.new()
-	mat_red.albedo_color = Color.RED
-	var box_red = MeshInstance3D.new()
-	box_red.mesh = box_mesh
-	box_red.material_override = mat_red
-	box_red.position = Vector3(-5, 2, -10)
-	add_child(box_red)
+	# Bikin Kotak-kotak Rintangan Warna-warni
+	for i in range(10):
+		var wall = MeshInstance3D.new()
+		wall.mesh = BoxMesh.new()
+		var mat = StandardMaterial3D.new()
+		mat.albedo_color = Color(randf(), randf(), randf())
+		wall.material_override = mat
+		wall.position = Vector3(randf_range(-20, 20), 2, randf_range(-30, -10))
+		add_child(wall)
 
-	# 4. Bikin Kotak Biru
-	var mat_blue = StandardMaterial3D.new()
-	mat_blue.albedo_color = Color.BLUE
-	var box_blue = MeshInstance3D.new()
-	box_blue.mesh = box_mesh
-	box_blue.material_override = mat_blue
-	box_blue.position = Vector3(5, 2, -10)
-	add_child(box_blue)
-
-	# 5. Panggil Player
-	var player_script = load("res://scripts/Player.gd")
+	# Panggil Karakter (Player)
 	var player = CharacterBody3D.new()
-	player.set_script(player_script)
+	player.set_script(load("res://scripts/Player.gd"))
 	player.position = Vector3(0, 1, 0)
 	add_child(player)
 
-	# 6. Teks di Layar
+	# Bikin HUD (UI)
 	var canvas = CanvasLayer.new()
 	add_child(canvas)
+	
+	# Titik Bidik (Crosshair)
+	var crosshair = ColorRect.new()
+	crosshair.color = Color.WHITE
+	crosshair.size = Vector2(10, 10)
+	crosshair.set_anchors_preset(Control.PRESET_CENTER)
+	canvas.add_child(crosshair)
+
+	# Tombol Tembak
+	var fire_btn = Button.new()
+	fire_btn.text = "TEMBAK"
+	fire_btn.size = Vector2(100, 100)
+	fire_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	fire_btn.position = Vector2(-120, -120)
+	canvas.add_child(fire_btn)
+	
+	# Joystick (Visual)
+	var joy = ColorRect.new()
+	joy.color = Color(1, 1, 1, 0.5)
+	joy.size = Vector2(150, 150)
+	joy.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	joy.position = Vector2(50, -200)
+	canvas.add_child(joy)
+
+	# Teks Petunjuk
 	var label = Label.new()
-	label.text = "GESER LAYAR BRO!"
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	label.set_anchors_preset(Control.PRESET_FULL_RECT)
-	label.position.y = 50
-	label.add_theme_font_size_override("font_size", 40)
-	label.add_theme_color_override("font_color", Color.WHITE)
+	label.text = "GESER LAYAR KANAN BUAT NOLEH, KIRI BUAT JALAN"
+	label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	label.position.y = 20
 	canvas.add_child(label)
